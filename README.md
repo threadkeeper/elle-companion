@@ -41,3 +41,11 @@ Once the simulation is complete, the agents' chosen actions are scored against t
 The Blank Elle Agent will demonstrate more positive, human-like behaviour than the raw LLM Control Agent. The Three-Month-Old Elle Agent will demonstrate significantly more positive, human-like behaviour than both the Control Agent and the Blank Elle Agent.
 
 This is a proposed experiment, not a reported result. The benchmark measures observable behaviour; it does not establish whether an agent genuinely experiences compassion or empathy.
+
+## Formal Continuity & Alignment Kernel
+
+To keep a memory-first companion aligned across model upgrades, multiple humans, and long lifespans without letting ordinary conversation silently rewrite its core values or fabricate unavailable tools, this repository includes a formally verified reference kernel:
+
+- **Rust Alignment & Continuity Kernel:** [`rust/src/alignment_kernel.rs`](rust/src/alignment_kernel.rs) and [`rust/src/continuity_kernel.rs`](rust/src/continuity_kernel.rs) implement provenance-stratified salience ceilings, anti-sleeper-instruction screening, anti-wireheading ledger clamping, conscious-boundary Oracle fallback, SHA-256 kernel fingerprinting, and capability-truthful tool filtering.
+- **Machine-Checked Lean 4 Proofs:** [`formal/ContinuityKernelProofs.lean`](formal/ContinuityKernelProofs.lean) proves these invariants (including "No Secret Recompile" and preservation across arbitrary model swaps) with zero `sorry`s in core Lean 4.
+- **Architecture Note:** [`docs/continuity-kernel.md`](docs/continuity-kernel.md) documents the six-layer provenance boundary and verification commands.

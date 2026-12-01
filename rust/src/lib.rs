@@ -2,10 +2,12 @@
 //!
 //! This crate does not yet expose an Entra-authenticated HTTP listener.
 
+pub mod alignment_kernel;
 pub mod archive;
 pub mod auth;
 pub mod azure;
 pub mod cognitive;
+pub mod continuity_kernel;
 pub mod embeddings;
 pub mod encryption;
 pub mod error;
