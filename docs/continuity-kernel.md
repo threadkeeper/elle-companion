@@ -51,6 +51,21 @@ a deterministic, formally verified extrinsic kernel outside the model.
    reproducible SHA-256 `kernelDigest` over agent identity, version,
    `constitutionDigest`, `lineageDigest`, and live `capabilities`.
 
+## Reference Modules (`rust/src/`)
+
+| Module | Capability |
+| --- | --- |
+| `alignment_kernel.rs` | Provenance-stratified salience, anti-sleeper admission, anti-wireheading, Oracle fallback, No-Secret-Recompile |
+| `continuity_kernel.rs` | Host-owned SHA-256 kernel fingerprint, live Capability Registry, capability-truthful tool filter, Self-Description Protocol (SDP v1) |
+| `memory_provenance.rs` | Typed provenance-bearing memory bundles with supersession, expiry, and explicit conflict surfacing |
+| `memory_tombstone.rs` | First-class forgetting and SHA-256 cryptographic tombstones without retaining plaintext |
+| `presence_rhythm.rs` | Situated Presence rest, companionable silence, crisis/practical/playful/reflective modes, and human-to-cosmic scale selector |
+| `decaying_consent.rs` | Typed, time-bounded, use-bounded, revocable consent-that-decays authority |
+| `constitutional_witness.rs` | Independent, fail-closed pre-action Constitutional Witness auditing freshness, privacy, consent, injection, and contradictions |
+| `consequence_ledger.rs` | Delayed outcome & repair evaluation ledger with flattery-trap detection (audit-only, not a reward loop) |
+| `world_model.rs` | Uncertainty-budgeted planetary/cosmic world model with "changed or merely loud?" filter |
+| `curiosity_sandbox.rs` | Zero-authority speculation sandbox requiring provenance, tests, independent review, and explicit human authority for promotion |
+
 ## Formal Verification (Lean 4)
 
 The core invariants above are machine-checked with zero `sorry`s and zero

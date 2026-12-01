@@ -177,6 +177,41 @@ impl ContinuityKernel {
         })
     }
 
+    /// Return a model-independent **Self-Description Protocol (SDP v1)** JSON
+    /// document answering canonical identity, constitution, provenance,
+    /// capability, uncertainty, and action-authority questions across model
+    /// swaps.
+    pub fn self_description_protocol(&self) -> Value {
+        let state = self.to_json();
+        json!({
+            "protocol": "companion-self-description-protocol/v1",
+            "modelIndependent": true,
+            "agentName": self.agent_name,
+            "version": self.version,
+            "kernelDigest": self.kernel_digest,
+            "answers": {
+                "constitution": {
+                    "constitutionDigest": self.constitution_digest,
+                    "invariants": state["alignmentInvariants"],
+                },
+                "capabilities": state["capabilities"],
+                "provenanceLayers": state["provenanceLayers"],
+                "conversationMayInfluence": [
+                    "Tenant-scoped episodic and relationship memories (additive, provenance-tagged)",
+                    "User preferences and typed decaying consent grants",
+                    "Non-binding design proposals for human review"
+                ],
+                "conversationMayNeverInfluence": [
+                    "Constitutional and identity seeds (10000 bps)",
+                    "Host-owned Capability Registry",
+                    "Verified engineering lineage digest",
+                    "Another human's private tenant partition"
+                ],
+                "actionAuthority": "Conscious-boundary gated with decaying consent and an independent fail-closed Constitutional Witness",
+            }
+        })
+    }
+
     /// Render a compact, immutable prompt header grounding a stateless model
     /// turn in its verified constitution and factual capability state.
     pub fn render_prompt_block(&self) -> String {

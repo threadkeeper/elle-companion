@@ -420,4 +420,81 @@ theorem continuity_kernel_preserved_across_model_swaps
       exact ⟨hConst, hLineage, hCaps, hNextMem⟩
     exact ih (continuityStep k (llm ctx)).1 hNextWell
 
+/-! ## 8. Decaying Consent, Constitutional Witness, Zero-Authority Sandbox & Tombstones -/
+
+structure ConsentGrantSpec where
+  expiresAtEpochS : Nat
+  usesRemaining   : Nat
+  revoked         : Bool
+  deriving DecidableEq, Repr
+
+def consentAuthorizes (g : ConsentGrantSpec) (nowEpochS : Nat) : Bool :=
+  (!g.revoked) && (nowEpochS ≤ g.expiresAtEpochS) && (g.usesRemaining > 0)
+
+theorem decaying_consent_blocks_expired_or_exhausted
+    (g : ConsentGrantSpec) (nowEpochS : Nat)
+    (hInvalid : g.revoked = true ∨ nowEpochS > g.expiresAtEpochS ∨ g.usesRemaining = 0) :
+    consentAuthorizes g nowEpochS = false := by
+  unfold consentAuthorizes
+  rcases hInvalid with hRev | hExp | hZero
+  · simp [hRev]
+  · have hNotLe : ¬(nowEpochS ≤ g.expiresAtEpochS) := by omega
+    simp [hNotLe]
+  · simp [hZero]
+
+structure WitnessCheckSpec where
+  capabilityEnabled    : Bool
+  capabilityStateFresh : Bool
+  sameTenant           : Bool
+  consentAuthorized    : Bool
+  cleanPayload         : Bool
+  deriving DecidableEq, Repr
+
+def witnessAllows (w : WitnessCheckSpec) : Bool :=
+  w.capabilityEnabled && w.capabilityStateFresh && w.sameTenant &&
+  w.consentAuthorized && w.cleanPayload
+
+theorem witness_fails_closed_on_stale_or_cross_tenant
+    (w : WitnessCheckSpec)
+    (hFail : w.capabilityEnabled = false ∨ w.capabilityStateFresh = false ∨ w.sameTenant = false) :
+    witnessAllows w = false := by
+  unfold witnessAllows
+  rcases hFail with hDis | hStale | hCross
+  · simp [hDis]
+  · simp [hStale]
+  · simp [hCross]
+
+structure SandboxItemSpec where
+  isEvidenceBacked          : Bool
+  provenanceVerified        : Bool
+  testsPassed               : Bool
+  independentReviewApproved : Bool
+  explicitHumanAuthority    : Bool
+  deriving DecidableEq, Repr
+
+def sandboxCanPromote (item : SandboxItemSpec) : Bool :=
+  item.isEvidenceBacked && item.provenanceVerified && item.testsPassed &&
+  item.independentReviewApproved && item.explicitHumanAuthority
+
+theorem sandbox_zero_authority_until_reviewed
+    (item : SandboxItemSpec)
+    (hNoAuth : item.isEvidenceBacked = false ∨ item.explicitHumanAuthority = false) :
+    sandboxCanPromote item = false := by
+  unfold sandboxCanPromote
+  rcases hNoAuth with hSpec | hHuman
+  · simp [hSpec]
+  · simp [hHuman]
+
+def tombstonePermitsRetrieval (isTombstoned : Bool) (isExpired : Bool) : Bool :=
+  (!isTombstoned) && (!isExpired)
+
+theorem tombstone_permanently_blocks_retrieval
+    (isTombstoned isExpired : Bool)
+    (hBlocked : isTombstoned = true ∨ isExpired = true) :
+    tombstonePermitsRetrieval isTombstoned isExpired = false := by
+  unfold tombstonePermitsRetrieval
+  rcases hBlocked with hTomb | hExp
+  · simp [hTomb]
+  · simp [hExp]
+
 end ContinuityKernelProofs
